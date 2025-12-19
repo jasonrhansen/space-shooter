@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-#[derive(Event, Eq, PartialEq, Clone, Copy, Debug)]
+#[derive(Message, Eq, PartialEq, Clone, Copy, Debug)]
 pub enum PlayerThrusterChanged {
     Forward,
     Backward,

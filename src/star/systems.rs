@@ -32,7 +32,7 @@ pub fn spawn_stars_over_time(
     star_assets: Res<StarAssets>,
     star_spawn_timer: Res<StarSpawnTimer>,
 ) {
-    if star_spawn_timer.timer.finished() {
+    if star_spawn_timer.timer.is_finished() {
         let random_x = random::<f32>() * VIEWPORT_HEIGHT;
         let random_y = random::<f32>() * VIEWPORT_HEIGHT;
 

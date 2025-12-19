@@ -6,7 +6,6 @@ use avian2d::prelude::*;
 use bevy::app::AppExit;
 use bevy::input::common_conditions::input_toggle_active;
 use bevy::prelude::*;
-use bevy::window::PresentMode;
 use bevy_asset_loader::prelude::*;
 use bevy_inspector_egui::{bevy_egui::EguiPlugin, quick::WorldInspectorPlugin};
 use bevy_kira_audio::AudioPlugin;
@@ -44,21 +43,11 @@ pub type ConvexShape = Vec<Vec2>;
 fn main() {
     App::new()
         .add_plugins((
-            DefaultPlugins.set(WindowPlugin {
-                primary_window: Some(Window {
-                    title: "Space Shooter".into(),
-                    present_mode: PresentMode::AutoVsync,
-                    resizable: false,
-                    ..default()
-                }),
-                ..default()
-            }),
+            DefaultPlugins.set(WindowPlugin::default()),
             AudioPlugin,
             PhysicsPlugins::default(),
             // PhysicsDebugPlugin::default(),
-            EguiPlugin {
-                enable_multipass_for_primary_context: true,
-            },
+            EguiPlugin::default(),
             WorldInspectorPlugin::default().run_if(input_toggle_active(false, KeyCode::F2)),
         ))
         .insert_resource(Gravity(Vec2::ZERO)) // We don't want any gravity.
@@ -71,7 +60,7 @@ fn main() {
                 .load_collection::<BackgroundAssets>(),
         )
         .register_type::<Health>()
-        .add_event::<GameOver>()
+        .add_message::<GameOver>()
         .add_systems(Startup, spawn_camera)
         .add_systems(OnEnter(AppState::Running), (spawn_background, spawn_music))
         .add_plugins((
@@ -95,17 +84,20 @@ fn main() {
         .run();
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct GameOver;
 
-pub fn exit_game(mut exit_writer: EventWriter<AppExit>, keyboard_input: Res<ButtonInput<KeyCode>>) {
+pub fn exit_game(
+    mut exit_writer: MessageWriter<AppExit>,
+    keyboard_input: Res<ButtonInput<KeyCode>>,
+) {
     if keyboard_input.just_pressed(KeyCode::Escape) {
         exit_writer.write(AppExit::Success);
     }
 }
 
 pub fn handle_game_over(
-    mut game_over_events: EventReader<GameOver>,
+    mut game_over_events: MessageReader<GameOver>,
     mut next_app_state: ResMut<NextState<AppState>>,
 ) {
     if game_over_events.read().next().is_some() {

@@ -55,11 +55,11 @@ pub fn spawn_background(
 
     commands.spawn((
         Sprite {
-            anchor: Anchor::BottomLeft,
             rect: Some(Rect::new(0.0, 0.0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT)),
             image: background_assets.dark_purple_background_image.clone(),
             ..default()
         },
+        Anchor::BOTTOM_LEFT,
         Transform::from_xyz(0.0, 0.0, -1000.0),
         Background {},
     ));

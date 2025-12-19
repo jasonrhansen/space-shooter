@@ -1,10 +1,10 @@
 pub mod components;
-pub mod events;
+pub mod messages;
 pub mod resources;
 pub mod systems;
 
 use self::{
-    events::PlayerThrusterChanged,
+    messages::PlayerThrusterChanged,
     resources::{PlayerAssets, PlayerCollisionConvexShapes},
 };
 use crate::{AppState, UpdateSet, state::GameState};
@@ -32,7 +32,7 @@ impl Plugin for PlayerPlugin {
             .configure_loading_state(
                 LoadingStateConfig::new(AppState::Loading).load_collection::<PlayerAssets>(),
             )
-            .add_event::<PlayerThrusterChanged>()
+            .add_message::<PlayerThrusterChanged>()
             .add_systems(
                 OnEnter(AppState::Running),
                 new_game_spawn_player.in_set(UpdateSet::Init),

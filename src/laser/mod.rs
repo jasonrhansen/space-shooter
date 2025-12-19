@@ -1,9 +1,9 @@
 pub mod components;
-pub mod events;
+pub mod messages;
 pub mod resources;
 pub mod systems;
 
-use self::{events::SpawnLaser, resources::LaserAssets};
+use self::{messages::SpawnLaser, resources::LaserAssets};
 use crate::{AppState, UpdateSet, state::GameState};
 use bevy::prelude::*;
 use bevy_asset_loader::prelude::*;
@@ -19,7 +19,7 @@ impl Plugin for LaserPlugin {
         app.configure_loading_state(
             LoadingStateConfig::new(AppState::Loading).load_collection::<LaserAssets>(),
         )
-        .add_event::<SpawnLaser>()
+        .add_message::<SpawnLaser>()
         .add_systems(
             OnEnter(AppState::Running),
             new_game_despawn_lasers.in_set(UpdateSet::Init),

@@ -13,7 +13,7 @@ pub fn setup(
         commands.spawn((
             Text::new("Score: 0"),
             TextFont::from_font_size(32.0),
-            TextLayout::new_with_justify(JustifyText::Right),
+            TextLayout::new_with_justify(Justify::Right),
             Node {
                 position_type: PositionType::Absolute,
                 bottom: Val::Px(5.0),
@@ -28,7 +28,7 @@ pub fn setup(
         commands.spawn((
             Text::new("Health: 100%"),
             TextFont::from_font_size(32.0),
-            TextLayout::new_with_justify(JustifyText::Left),
+            TextLayout::new_with_justify(Justify::Left),
             Node {
                 position_type: PositionType::Absolute,
                 bottom: Val::Px(5.0),
@@ -44,19 +44,17 @@ pub fn update_health_text(
     mut health_text: Query<&mut Text, With<HealthText>>,
     player_health: Query<&Health, With<Player>>,
 ) {
-    if let Ok(health) = player_health.single() {
-        if let Ok(mut text) = health_text.single_mut() {
+    if let Ok(health) = player_health.single()
+        && let Ok(mut text) = health_text.single_mut() {
             text.0 = format!("Health: {}%", health.percent);
         }
-    }
 }
 
 pub fn update_score_text(mut query: Query<&mut Text, With<ScoreText>>, score: Res<Score>) {
-    if score.is_changed() {
-        if let Ok(mut text) = query.single_mut() {
+    if score.is_changed()
+        && let Ok(mut text) = query.single_mut() {
             text.0 = format!("Score: {}", score.value);
         }
-    }
 }
 
 pub fn spawn_paused_screen(mut commands: Commands, ui_assets: Res<UiAssets>, audio: Res<Audio>) {
@@ -167,12 +165,11 @@ pub fn resume_game_button_action(
     ui_assets: Res<UiAssets>,
     audio: Res<Audio>,
 ) {
-    if let Ok(interaction) = buttons.single_mut() {
-        if *interaction == Interaction::Pressed {
+    if let Ok(interaction) = buttons.single_mut()
+        && *interaction == Interaction::Pressed {
             next_game_state.set(GameState::Playing);
             audio.play(ui_assets.resume_game_sound.clone());
         }
-    }
 }
 
 pub fn new_game_button_action(
@@ -180,23 +177,21 @@ pub fn new_game_button_action(
     mut next_app_state: ResMut<NextState<AppState>>,
     mut next_game_state: ResMut<NextState<GameState>>,
 ) {
-    if let Ok(interaction) = buttons.single_mut() {
-        if *interaction == Interaction::Pressed {
+    if let Ok(interaction) = buttons.single_mut()
+        && *interaction == Interaction::Pressed {
             next_app_state.set(AppState::Loading);
             next_game_state.set(GameState::Playing);
         }
-    }
 }
 
 pub fn quit_game_button_action(
     mut buttons: Query<&Interaction, (Changed<Interaction>, With<QuitGameButton>)>,
-    mut exit_writer: EventWriter<AppExit>,
+    mut exit_writer: MessageWriter<AppExit>,
 ) {
-    if let Ok(interaction) = buttons.single_mut() {
-        if *interaction == Interaction::Pressed {
+    if let Ok(interaction) = buttons.single_mut()
+        && *interaction == Interaction::Pressed {
             exit_writer.write(AppExit::Success);
         }
-    }
 }
 
 pub fn spawn_game_over_screen(mut commands: Commands) {

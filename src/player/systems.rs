@@ -1,4 +1,4 @@
-use super::events::PlayerThrusterChanged;
+use super::messages::PlayerThrusterChanged;
 use super::resources::{PlayerAssets, PlayerCollisionConvexShapes};
 use super::{PLAYER_ACCELERATION, PLAYER_MAX_SPEED, PLAYER_SIZE, PlayerState, components::*};
 use crate::GameOver;
@@ -6,7 +6,7 @@ use crate::asteroid::components::Asteroid;
 use crate::health::Health;
 use crate::physics_layer::GameLayer;
 use crate::{VIEWPORT_HEIGHT, VIEWPORT_WIDTH};
-use crate::{laser::events::SpawnLaser, score::resources::Score, star::components::Star};
+use crate::{laser::messages::SpawnLaser, score::resources::Score, star::components::Star};
 use avian2d::prelude::*;
 use bevy::prelude::*;
 use bevy_kira_audio::prelude::*;
@@ -92,8 +92,8 @@ pub fn new_game_spawn_player(
 }
 
 pub fn player_input(
-    mut spawn_laser_writer: EventWriter<SpawnLaser>,
-    mut thruster_writer: EventWriter<PlayerThrusterChanged>,
+    mut spawn_laser_writer: MessageWriter<SpawnLaser>,
+    mut thruster_writer: MessageWriter<PlayerThrusterChanged>,
     mut player: Query<(&mut Player, &Transform), With<Player>>,
     keyboard_input: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
@@ -202,7 +202,7 @@ pub fn player_hit_asteroid(
 
 pub fn player_death(
     mut commands: Commands,
-    mut thruster_writer: EventWriter<PlayerThrusterChanged>,
+    mut thruster_writer: MessageWriter<PlayerThrusterChanged>,
     player: Query<Entity, With<Player>>,
     audio: Res<Audio>,
     player_assets: Res<PlayerAssets>,
@@ -222,7 +222,7 @@ pub fn player_death(
 
 pub fn player_death_timer(
     mut commands: Commands,
-    mut game_over_writer: EventWriter<GameOver>,
+    mut game_over_writer: MessageWriter<GameOver>,
     mut player: Query<(Entity, &mut DeathTimer), With<Player>>,
     time: Res<Time>,
 ) {
@@ -272,13 +272,13 @@ pub fn player_hit_star(
 
 pub fn thruster_visibility(
     mut commands: Commands,
-    mut thrust_changed_events: EventReader<PlayerThrusterChanged>,
+    mut thrust_changed_events: MessageReader<PlayerThrusterChanged>,
     player_children: Query<&Children, With<Player>>,
     forward_thruster: Query<&ForwardThruster>,
     backward_thruster: Query<&BackwardThruster>,
 ) {
-    if let Some(event) = thrust_changed_events.read().last() {
-        if let Ok(children) = player_children.single() {
+    if let Some(event) = thrust_changed_events.read().last()
+        && let Ok(children) = player_children.single() {
             match event {
                 PlayerThrusterChanged::Forward => {
                     for child in children.iter() {
@@ -306,17 +306,16 @@ pub fn thruster_visibility(
                 }
             }
         }
-    }
 }
 
 pub fn thruster_sound(
-    mut thrust_changed_events: EventReader<PlayerThrusterChanged>,
+    mut thrust_changed_events: MessageReader<PlayerThrusterChanged>,
     thruster_sound: Query<&ThrusterSound, With<Player>>,
     mut audio_instances: ResMut<Assets<AudioInstance>>,
 ) {
-    if let Ok(thruster_handle) = thruster_sound.single() {
-        if let Some(instance) = audio_instances.get_mut(&thruster_handle.0) {
-            if let Some(event) = thrust_changed_events.read().last() {
+    if let Ok(thruster_handle) = thruster_sound.single()
+        && let Some(instance) = audio_instances.get_mut(&thruster_handle.0)
+            && let Some(event) = thrust_changed_events.read().last() {
                 match event {
                     PlayerThrusterChanged::Forward | PlayerThrusterChanged::Backward => {
                         instance.resume(AudioTween::default());
@@ -326,8 +325,6 @@ pub fn thruster_sound(
                     }
                 }
             }
-        }
-    }
 }
 
 pub fn spawn_player_explosion(

@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct SpawnLaser {
     pub x: f32,
     pub y: f32,

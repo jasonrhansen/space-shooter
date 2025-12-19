@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use bevy_asset_loader::prelude::*;
-use bevy_kira_audio::prelude::*;
+use bevy_kira_audio::prelude::{AudioSource, *};
 
 #[derive(Component)]
 pub struct Music;

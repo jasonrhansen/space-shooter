@@ -1,6 +1,6 @@
 use super::LASER_SPEED;
 use super::components::*;
-use super::events::SpawnLaser;
+use super::messages::SpawnLaser;
 use super::resources::LaserAssets;
 use crate::asteroid::components::Asteroid;
 use crate::physics_layer::*;
@@ -12,7 +12,7 @@ use std::f32::consts::PI;
 
 pub fn spawn_lasers(
     mut commands: Commands,
-    mut spawn_laser_events: EventReader<SpawnLaser>,
+    mut spawn_laser_events: MessageReader<SpawnLaser>,
     laser_assets: Res<LaserAssets>,
     audio: Res<Audio>,
 ) {
@@ -67,8 +67,8 @@ pub fn despawn_offscreen_lasers(
 
 pub fn laser_hit_asteroid(
     mut commands: Commands,
-    mut collision_started_events: EventReader<CollisionStarted>,
-    mut collision_ended_events: EventReader<CollisionEnded>,
+    mut collision_started_events: MessageReader<CollisionStart>,
+    mut collision_ended_events: MessageReader<CollisionEnd>,
     lasers: Query<Entity, With<Laser>>,
     asteroids: Query<Entity, With<Asteroid>>,
 ) {
@@ -82,7 +82,12 @@ pub fn laser_hit_asteroid(
         }
     };
 
-    for CollisionStarted(entity1, entity2) in collision_started_events.read() {
+    for CollisionStart {
+        collider1: entity1,
+        collider2: entity2,
+        ..
+    } in collision_started_events.read()
+    {
         if let Some((laser_entity, _)) = laser_and_asteroid(entity1, entity2) {
             // When colliding into an asteroid we don't want the laser to be visible.
             // but we still want it to continue the collision to exert a force.
@@ -90,7 +95,12 @@ pub fn laser_hit_asteroid(
         }
     }
 
-    for CollisionEnded(entity1, entity2) in collision_ended_events.read() {
+    for CollisionEnd {
+        collider1: entity1,
+        collider2: entity2,
+        ..
+    } in collision_ended_events.read()
+    {
         if let Some((laser_entity, _)) = laser_and_asteroid(entity1, entity2) {
             // When done colliding we can despawn the laser.
             commands.entity(laser_entity).despawn();

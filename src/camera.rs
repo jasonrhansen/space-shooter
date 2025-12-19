@@ -1,5 +1,5 @@
 use crate::{VIEWPORT_HEIGHT, VIEWPORT_WIDTH};
-use bevy::{prelude::*, render::camera::ScalingMode, window::PrimaryWindow};
+use bevy::{camera::ScalingMode, prelude::*, window::PrimaryWindow};
 
 #[derive(Component)]
 pub struct GameCamera;
